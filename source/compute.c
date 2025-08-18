@@ -106,14 +106,8 @@ void TrainFFNN(FFNN* ffnn, Dataset* dataset, int numOfIter, float learningRate, 
     int weightsSize = ffnn->weightsOffsets[ffnn->numOfLayers-1] + ffnn->layerSizes[ffnn->numOfLayers]*ffnn->layerSizes[ffnn->numOfLayers-1]; // TODO: daj to do helper variables
     int biasesSize = ffnn->biasesOffsets[ffnn->numOfLayers-1] + ffnn->layerSizes[ffnn->numOfLayers];
 
-    float* weightsGrads = (float*)malloc(sizeof(float)*weightsSize);
-    float* biasesGrads = (float*)malloc(sizeof(float)*biasesSize);
-
-    float* acts = (float*)malloc(sizeof(float)*(biasesSize + ffnn->layerSizes[0]));
-    float* da_dzs = (float*)malloc(sizeof(float)*biasesSize);
-
-    for (int i = 0; i < weightsSize; i++) { weightsGrads[i] = 0.0f; }
-    for (int i = 0; i < biasesSize; i++) { biasesGrads[i] = 0.0f; }
+    for (int i = 0; i < weightsSize; i++) { ffnn->weightsGrads[i] = 0.0f; }
+    for (int i = 0; i < biasesSize; i++) { ffnn->biasesGrads[i] = 0.0f; }
 
     float inputImage[ffnn->layerSizes[0]], desiredOutput[ffnn->layerSizes[ffnn->numOfLayers]];
     for (int i = 0; i < numOfIter; i++) {
@@ -128,33 +122,26 @@ void TrainFFNN(FFNN* ffnn, Dataset* dataset, int numOfIter, float learningRate, 
         }
         desiredOutput[dataset->trainLabels[i % dataset->trainImagesLen]] = 1.0f;
         
-        ForwardPropFFNN(ffnn, inputImage, acts, da_dzs);
-        BackPropFFNN(ffnn, desiredOutput, acts, da_dzs, weightsGrads, biasesGrads);
+        ForwardPropFFNN(ffnn, inputImage, ffnn->acts, ffnn->da_dzs);
+        BackPropFFNN(ffnn, desiredOutput, ffnn->acts, ffnn->da_dzs, ffnn->weightsGrads, ffnn->biasesGrads);
 
         if ((i+1) % batchSize == 0) { // updating weights and biases
             for (int j = 0; j < weightsSize; j++) {
-                ffnn->weights[j] -= weightsGrads[j] * learningRate / batchSize;
-                weightsGrads[j] = 0.0f;
+                ffnn->weights[j] -= ffnn->weightsGrads[j] * learningRate / batchSize;
+                ffnn->weightsGrads[j] = 0.0f;
             }
             for (int j = 0; j < biasesSize; j++) {
-                ffnn->biases[j] -= biasesGrads[j] * learningRate / batchSize;
-                biasesGrads[j] = 0.0f;
+                ffnn->biases[j] -= ffnn->biasesGrads[j] * learningRate / batchSize;
+                ffnn->biasesGrads[j] = 0.0f;
             }
         }
     }
-
-    free(weightsGrads); free(biasesGrads); free(acts); free(da_dzs);
 }
 
 void TestFFNN(FFNN* ffnn, Dataset* dataset) // right answers calculation is a little too specific for this type of FFNN
 {
     float totalCost = 0.0f;
     int rightAnswers = 0;
-
-    int biasesSize = ffnn->biasesOffsets[ffnn->numOfLayers-1] + ffnn->layerSizes[ffnn->numOfLayers];
-
-    float* acts = (float*)malloc(sizeof(float)*(biasesSize + ffnn->layerSizes[0]));
-    float* da_dzs = (float*)malloc(sizeof(float)*biasesSize);
 
     float diff, highestAct; int answer;
     float inputImage[ffnn->layerSizes[0]], desiredOutput[ffnn->layerSizes[ffnn->numOfLayers]];
@@ -170,16 +157,16 @@ void TestFFNN(FFNN* ffnn, Dataset* dataset) // right answers calculation is a li
         }
         desiredOutput[dataset->testLabels[i]] = 1.0f;
 
-        ForwardPropFFNN(ffnn, inputImage, acts, da_dzs);
+        ForwardPropFFNN(ffnn, inputImage, ffnn->acts, ffnn->da_dzs);
 
         // evaluating
         highestAct = -1000000.0f;
         for (int j = 0; j < ffnn->layerSizes[ffnn->numOfLayers]; j++) {
-            diff = acts[ffnn->actsOffsets[ffnn->numOfLayers] + j] - desiredOutput[j];
+            diff = ffnn->acts[ffnn->actsOffsets[ffnn->numOfLayers] + j] - desiredOutput[j];
             totalCost += diff*diff;
 
-            if (acts[ffnn->actsOffsets[ffnn->numOfLayers] + j] > highestAct) {
-                highestAct = acts[ffnn->actsOffsets[ffnn->numOfLayers] + j];
+            if (ffnn->acts[ffnn->actsOffsets[ffnn->numOfLayers] + j] > highestAct) {
+                highestAct = ffnn->acts[ffnn->actsOffsets[ffnn->numOfLayers] + j];
                 answer = j;
             }
         }
@@ -188,10 +175,9 @@ void TestFFNN(FFNN* ffnn, Dataset* dataset) // right answers calculation is a li
     }
 
     for (int i = 0; i < ffnn->layerSizes[ffnn->numOfLayers]; i++) {
-        printf("%f ", acts[ffnn->actsOffsets[ffnn->numOfLayers] + i]);
+        printf("%f ", ffnn->acts[ffnn->actsOffsets[ffnn->numOfLayers] + i]);
     }
     printf("\n");
 
-    free(acts); free(da_dzs);
     printf("average cost: %f\naccuracy: %f%%\n", totalCost / dataset->testImagesLen, (float)rightAnswers / dataset->testImagesLen * 100.0f);
 }

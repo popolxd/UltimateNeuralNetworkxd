@@ -40,14 +40,17 @@ int main(void)
 
     FFNN network;
     uint8_t actFuncs[3] = {1, 1, 0};
-    int layerSizes[4] = {32*32*3, 16, 16, 10};
+    int layerSizes[4] = {dataset.imageDims.x*dataset.imageDims.y*dataset.numOfChannels, 16, 16, 10};
     InitFFNN(&network, 3, actFuncs, layerSizes);
     // LoadFFNN(&network, "./networks/hello.bin");
 
-    TrainFFNN(&network, &dataset, 50000, 0.05f, 10);
-    TestFFNN(&network, &dataset);
+    // TrainFFNN(&network, &dataset, 50000, 0.05f, 10);
+    // TestFFNN(&network, &dataset);
 
-    SaveFFNN(&network, "./networks/hello.bin");
+    // SaveFFNN(&network, "./networks/hello.bin");
+
+    State state;
+    InitState(&state);
 
     // Main game loop
     while (!WindowShouldClose())
@@ -56,12 +59,14 @@ int main(void)
         BeginDrawing();
         ClearBackground(BLACK);
 
-        DrawImage(&dataset.trainImages[0*32*32*3], dataset.imageDims, dataset.numOfChannels, (Rectangle){0, 0, 400, 400});
+        UpdateState(&state, &network, &dataset);
 
         EndDrawing();
     }
 
     CloseWindow();
+
+    FreeFFNN(&network);
 
     return 0;
 }

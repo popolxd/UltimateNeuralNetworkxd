@@ -61,12 +61,18 @@ void LoadFFNN(FFNN* ffnn, char* fileName)
     fread(ffnn->weights, sizeof(float), weightsSize, file);
     ffnn->biases = (float*)malloc(sizeof(float)*biasesSize);
     fread(ffnn->biases, sizeof(float), biasesSize, file);
+
+    ffnn->weightsGrads = (float*)malloc(sizeof(float)*weightsSize);
+    ffnn->biasesGrads = (float*)malloc(sizeof(float)*biasesSize);
+    ffnn->acts = (float*)malloc(sizeof(float)*(biasesSize + ffnn->layerSizes[0]));
+    ffnn->da_dzs = (float*)malloc(sizeof(float)*biasesSize);
 }
 
 void FreeFFNN(FFNN* ffnn)
 {
     free(ffnn->actFuncs); free(ffnn->layerSizes); free(ffnn->weights); free(ffnn->biases);
     free(ffnn->weightsOffsets); free(ffnn->biasesOffsets); free(ffnn->actsOffsets);
+    free(ffnn->weightsGrads); free(ffnn->biasesGrads); free(ffnn->acts); free(ffnn->da_dzs);
 }
 
 void InitFFNN(FFNN* ffnn, int numOfLayers, uint8_t* actFuncs, int* layerSizes) // for layers with ReLU - He, for sigmoid - Xavier
@@ -126,4 +132,9 @@ void InitFFNN(FFNN* ffnn, int numOfLayers, uint8_t* actFuncs, int* layerSizes) /
     for (int i = 0; i < biasesSize; i++) {
         ffnn->biases[i] = 0.0f;
     }
+
+    ffnn->weightsGrads = (float*)malloc(sizeof(float)*weightsSize);
+    ffnn->biasesGrads = (float*)malloc(sizeof(float)*biasesSize);
+    ffnn->acts = (float*)malloc(sizeof(float)*(biasesSize + ffnn->layerSizes[0]));
+    ffnn->da_dzs = (float*)malloc(sizeof(float)*biasesSize);
 }

@@ -15,8 +15,13 @@ typedef struct {
     int* weightsOffsets;
     int* biasesOffsets;
     int* actsOffsets;
-    
     int maxLayerSize; // without input
+
+    // buffers for learning and training
+    float* weightsGrads;
+    float* biasesGrads;
+    float* acts;
+    float* da_dzs;
 } FFNN;
 
 void SaveFFNN(FFNN* ffnn, char* fileName);
