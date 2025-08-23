@@ -15,6 +15,7 @@ typedef struct {
     int* weightsOffsets;
     int* biasesOffsets;
     int* actsOffsets;
+
     int maxLayerSize; // without input
 
     // buffers for learning and training
@@ -26,8 +27,12 @@ typedef struct {
 
 void SaveFFNN(FFNN* ffnn, char* fileName);
 void LoadFFNN(FFNN* ffnn, char* fileName);
+
 void FreeFFNN(FFNN* ffnn);
 
-void InitFFNN(FFNN* ffnn, int numOfLayers, uint8_t* actFuncs, int* layerSizes); // for layers with ReLU - He, for sigmoid - Xavier
+void InitWBFFNN(FFNN* ffnn); // for layers with ReLU - He, for sigmoid - Xavier
+void CopyWBFFNN(FFNN* from, FFNN* to);
+
+void InitCoreFFNN(FFNN* ffnn, int numOfLayers, uint8_t* actFuncs, int* layerSizes);
 
 #endif

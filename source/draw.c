@@ -141,7 +141,8 @@ void DrawFFNN(State* state, FFNN* ffnn) // not as optimal as I would like but ok
 
             // activations
             float act = ffnn->acts[ffnn->actsOffsets[state->layerOff+i] + state->eachLayerOff[i] + j];
-            float actColor = act * 255.0f;
+            float actColor = tanhf(act) * 255.0f; // works, if the are no negative activations
+            // float actColor = act * 255.0f;
 
             DrawCircle(SW*(0.27*i + 0.38), SW*0.06 + j*SW*0.048, SW*0.02, (Color){actColor, actColor, actColor, 255});
             DrawCircleLines(SW*(0.27*i + 0.38), SW*0.06 + j*SW*0.048, SW*0.02, WHITE);

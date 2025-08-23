@@ -15,5 +15,7 @@ void OneLayerBackProp(float* leftActs, float* dc_das, float* da_dzs, float* weig
 void BackPropFFNN(FFNN* ffnn, float* desiredOutput);
 
 void TrainFFNN(FFNN* ffnn, Dataset* dataset, int numOfIter, float learningRate, int batchSize);
-void TestFFNN(FFNN* ffnn, Dataset* dataset);
+float TestFFNN(FFNN* ffnn, Dataset* dataset);
+
+void SelectionGridSearch(FFNN* ffnn, Dataset* dataset, int numOfIter);
 #endif

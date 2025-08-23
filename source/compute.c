@@ -138,7 +138,7 @@ void TrainFFNN(FFNN* ffnn, Dataset* dataset, int numOfIter, float learningRate, 
     }
 }
 
-void TestFFNN(FFNN* ffnn, Dataset* dataset) // right answers calculation is a little too specific for this type of FFNN
+float TestFFNN(FFNN* ffnn, Dataset* dataset) // right answers calculation is a little too specific for this type of FFNN
 {
     float totalCost = 0.0f;
     int rightAnswers = 0;
@@ -174,10 +174,61 @@ void TestFFNN(FFNN* ffnn, Dataset* dataset) // right answers calculation is a li
 
     }
 
-    for (int i = 0; i < ffnn->layerSizes[ffnn->numOfLayers]; i++) {
-        printf("%f ", ffnn->acts[ffnn->actsOffsets[ffnn->numOfLayers] + i]);
-    }
-    printf("\n");
+    // for (int i = 0; i < ffnn->layerSizes[ffnn->numOfLayers]; i++) {
+    //     printf("%f ", ffnn->acts[ffnn->actsOffsets[ffnn->numOfLayers] + i]);
+    // }
+    // printf("\n");
 
-    printf("average cost: %f\naccuracy: %f%%\n", totalCost / dataset->testImagesLen, (float)rightAnswers / dataset->testImagesLen * 100.0f);
+    float accuracy = (float)rightAnswers / dataset->testImagesLen;
+    printf("average cost: %f\naccuracy: %f%%\n", totalCost / dataset->testImagesLen, accuracy * 100.0f);
+    return accuracy;
+}
+
+void SelectionGridSearch(FFNN* ffnn, Dataset* dataset, int numOfIter)
+{
+    float learningRates[4] = {0.1, 0.02, 0.005, 0.001};
+    int batchSizes[3] = {5, 20, 100};
+
+    // experimental
+    // float learningRateMult[numOfIter];
+    // float mult = 1.0f;
+    // for (int i = 0; i < numOfIter; i++) {
+    //     learningRateMult[i] = mult;
+    //     mult *= 0.8;
+    // }
+    //
+
+    int path[numOfIter];
+
+    FFNN curBase, curBest;
+    InitCoreFFNN(&curBase, ffnn->numOfLayers, ffnn->actFuncs, ffnn->layerSizes);
+    InitCoreFFNN(&curBest, ffnn->numOfLayers, ffnn->actFuncs, ffnn->layerSizes);
+
+    CopyWBFFNN(ffnn, &curBase);
+
+    for (int i = 0; i < numOfIter; i++) {
+        float bestAcc = 0.0f;
+
+        for (int j = 0; j < 4*3; j++) {
+            CopyWBFFNN(&curBase, ffnn);
+
+            TrainFFNN(ffnn, dataset, dataset->testImagesLen, learningRates[j / 4], batchSizes[j % 3]);
+            float acc = TestFFNN(ffnn, dataset);
+            if (acc > bestAcc) {
+                bestAcc = acc;
+                path[i] = j;
+                CopyWBFFNN(ffnn, &curBest);
+            }
+        }
+
+        CopyWBFFNN(&curBest, &curBase);
+    }
+
+    CopyWBFFNN(&curBest, ffnn);
+    FreeFFNN(&curBest); FreeFFNN(&curBase);
+
+    printf("final path:\n");
+    for (int i = 0; i < numOfIter; i++) {
+        printf("%d.) learningRate: %f, batchSize: %d\n", i+1, learningRates[path[i] / 4], batchSizes[path[i] % 3]);
+    }
 }

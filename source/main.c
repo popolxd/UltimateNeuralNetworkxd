@@ -35,25 +35,28 @@ int main(void)
     SetTargetFPS(60);
 
     Dataset dataset;
-    // LoadCifar10(&dataset);
-    LoadMnist(&dataset);
+    LoadCifar10(&dataset);
+    // LoadMnist(&dataset);
 
     FFNN network;
-    // uint8_t actFuncs[3] = {1, 1, 0};
-    // int layerSizes[4] = {dataset.imageDims.x*dataset.imageDims.y*dataset.numOfChannels, 16, 16, 10};
-    // InitFFNN(&network, 3, actFuncs, layerSizes);
+    uint8_t actFuncs[3] = {1, 1, 0};
+    int layerSizes[4] = {dataset.imageDims.x*dataset.imageDims.y*dataset.numOfChannels, 25, 20, 10};
+    InitCoreFFNN(&network, 3, actFuncs, layerSizes);
+    InitWBFFNN(&network);
+
     // LoadFFNN(&network, "./networks/hello.bin");
+    // LoadFFNN(&network, "./networks/cr25-20-40.bin");
 
-    LoadFFNN(&network, "./networks/mr16-16-94.bin");
-
-    // TrainFFNN(&network, &dataset, 50000, 0.05f, 10);
+    // TrainFFNN(&network, &dataset, 60000, 0.005f, 20);
     // TestFFNN(&network, &dataset);
+
+    // SelectionGridSearch(&network, &dataset, 4);
 
     // SaveFFNN(&network, "./networks/hello.bin");
 
     State state;
     InitState(&state);
-
+    
     // Main game loop
     while (!WindowShouldClose())
     {
