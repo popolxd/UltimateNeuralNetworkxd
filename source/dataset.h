@@ -4,6 +4,8 @@
 #include "main.h"
 #include <stdint.h>
 
+#define MAX_STATIC_TEXT 20
+
 typedef struct {
     ivec2 imageDims;
     int numOfChannels;
@@ -15,6 +17,9 @@ typedef struct {
     int testImagesLen;
     uint8_t* testLabels;
     uint8_t* testImages;
+
+    // to visualize
+    char* labelsToText;
 } Dataset;
 
 void LoadCifar10(Dataset* dataset);

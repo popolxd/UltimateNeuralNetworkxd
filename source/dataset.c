@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 void LoadCifar10(Dataset* dataset)
 {
@@ -38,6 +39,18 @@ void LoadCifar10(Dataset* dataset)
             fread(&dataset->trainImages[(i*10000 + j)*32*32*3], sizeof(uint8_t), 32*32*3, file);
         }
     }
+
+    dataset->labelsToText = malloc(sizeof(char)*MAX_STATIC_TEXT*10); // TODO: toto je trash:)
+    strcpy(&dataset->labelsToText[0*MAX_STATIC_TEXT], "airplane");
+    strcpy(&dataset->labelsToText[1*MAX_STATIC_TEXT], "automobile");
+    strcpy(&dataset->labelsToText[2*MAX_STATIC_TEXT], "bird");
+    strcpy(&dataset->labelsToText[3*MAX_STATIC_TEXT], "cat");
+    strcpy(&dataset->labelsToText[4*MAX_STATIC_TEXT], "deer");
+    strcpy(&dataset->labelsToText[5*MAX_STATIC_TEXT], "dog");
+    strcpy(&dataset->labelsToText[6*MAX_STATIC_TEXT], "frog");
+    strcpy(&dataset->labelsToText[7*MAX_STATIC_TEXT], "horse");
+    strcpy(&dataset->labelsToText[8*MAX_STATIC_TEXT], "ship");
+    strcpy(&dataset->labelsToText[9*MAX_STATIC_TEXT], "truck");
 }
 
 void LoadMnist(Dataset* dataset)
@@ -111,4 +124,15 @@ void LoadMnist(Dataset* dataset)
     fread(dataset->testLabels, sizeof(uint8_t), dataset->testImagesLen, file);
     fclose(file);
 
+    dataset->labelsToText = malloc(sizeof(char)*MAX_STATIC_TEXT*10);
+    strcpy(&dataset->labelsToText[0*MAX_STATIC_TEXT], "zero");
+    strcpy(&dataset->labelsToText[1*MAX_STATIC_TEXT], "one");
+    strcpy(&dataset->labelsToText[2*MAX_STATIC_TEXT], "two");
+    strcpy(&dataset->labelsToText[3*MAX_STATIC_TEXT], "three");
+    strcpy(&dataset->labelsToText[4*MAX_STATIC_TEXT], "four");
+    strcpy(&dataset->labelsToText[5*MAX_STATIC_TEXT], "five");
+    strcpy(&dataset->labelsToText[6*MAX_STATIC_TEXT], "six");
+    strcpy(&dataset->labelsToText[7*MAX_STATIC_TEXT], "seven");
+    strcpy(&dataset->labelsToText[8*MAX_STATIC_TEXT], "eight");
+    strcpy(&dataset->labelsToText[9*MAX_STATIC_TEXT], "nine");
 }

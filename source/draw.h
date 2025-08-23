@@ -10,7 +10,7 @@
 
 typedef struct {
     Rectangle pos;
-    char text[20];
+    char text[MAX_STATIC_TEXT];
     Color color;
 
     // helper variables
@@ -21,10 +21,14 @@ typedef struct {
 typedef struct {
     Button buttons[30];
     int buttonsLen;
-    int curScreen;
 
-    // screen 0
+    // left part of screen
     int curImage;
+    char answer[MAX_STATIC_TEXT];
+
+    // right part of screen
+    int layerOff;
+    int eachLayerOff[3];
 } State;
 
 void InitButton(Button* button, Rectangle pos, char* text, Color color);
@@ -32,6 +36,8 @@ void DrawButton(Button* button);
 
 void InitState(State* state);
 void UpdateState(State* state, FFNN* ffnn, Dataset* dataset);
+
+void DrawFFNN(State* state, FFNN* ffnn);
 
 void DrawImage(uint8_t* image, ivec2 imageDims, int numOfChannels, Rectangle target);
 

@@ -38,21 +38,21 @@ void OneLayerPropReLU(float* weights, float* biases, float* prevActs, int prevAc
     }
 }
 
-void ForwardPropFFNN(FFNN* ffnn, float* input, float* acts, float* da_dzs)
+void ForwardPropFFNN(FFNN* ffnn, float* input)
 {
     for (int i = 0; i < ffnn->layerSizes[0]; i++) {
-        acts[i] = input[i];
+        ffnn->acts[i] = input[i];
     }
 
     for (int i = 0; i < ffnn->numOfLayers; i++) {
         switch (ffnn->actFuncs[i]) {
             case 0:
                 OneLayerPropSigmoid(&ffnn->weights[ffnn->weightsOffsets[i]], &ffnn->biases[ffnn->biasesOffsets[i]], 
-                    &acts[ffnn->actsOffsets[i]], ffnn->layerSizes[i], &acts[ffnn->actsOffsets[i+1]], ffnn->layerSizes[i+1], &da_dzs[ffnn->biasesOffsets[i]]);
+                    &ffnn->acts[ffnn->actsOffsets[i]], ffnn->layerSizes[i], &ffnn->acts[ffnn->actsOffsets[i+1]], ffnn->layerSizes[i+1], &ffnn->da_dzs[ffnn->biasesOffsets[i]]);
                 break;
             default:
                 OneLayerPropReLU(&ffnn->weights[ffnn->weightsOffsets[i]], &ffnn->biases[ffnn->biasesOffsets[i]], 
-                    &acts[ffnn->actsOffsets[i]], ffnn->layerSizes[i], &acts[ffnn->actsOffsets[i+1]], ffnn->layerSizes[i+1], &da_dzs[ffnn->biasesOffsets[i]]);
+                    &ffnn->acts[ffnn->actsOffsets[i]], ffnn->layerSizes[i], &ffnn->acts[ffnn->actsOffsets[i+1]], ffnn->layerSizes[i+1], &ffnn->da_dzs[ffnn->biasesOffsets[i]]);
                 break;   
         }
     }
@@ -73,18 +73,18 @@ void OneLayerBackProp(float* leftActs, float* dc_das, float* da_dzs, float* weig
     }
 }
 
-void BackPropFFNN(FFNN* ffnn, float* desiredOutput, float* acts, float* da_dzs, float* weightsGrads, float* biasesGrads)
+void BackPropFFNN(FFNN* ffnn, float* desiredOutput)
 {
     float dc_da_1[ffnn->maxLayerSize], dc_da_2[ffnn->maxLayerSize];
 
     float* input = dc_da_1; float* output = dc_da_2; float* temp;
     for (int i = 0; i < ffnn->layerSizes[ffnn->numOfLayers]; i++) { // first dc_das
-        input[i] = 2*(acts[ffnn->actsOffsets[ffnn->numOfLayers] + i] - desiredOutput[i]);
+        input[i] = 2*(ffnn->acts[ffnn->actsOffsets[ffnn->numOfLayers] + i] - desiredOutput[i]);
     }
 
     for (int i = ffnn->numOfLayers-1; i > 0; i--) { // without first layer
-        OneLayerBackProp(&acts[ffnn->actsOffsets[i]], input, &da_dzs[ffnn->biasesOffsets[i]], &ffnn->weights[ffnn->weightsOffsets[i]], ffnn->layerSizes[i], ffnn->layerSizes[i+1],
-        &weightsGrads[ffnn->weightsOffsets[i]], &biasesGrads[ffnn->biasesOffsets[i]], output);
+        OneLayerBackProp(&ffnn->acts[ffnn->actsOffsets[i]], input, &ffnn->da_dzs[ffnn->biasesOffsets[i]], &ffnn->weights[ffnn->weightsOffsets[i]], ffnn->layerSizes[i], ffnn->layerSizes[i+1],
+        &ffnn->weightsGrads[ffnn->weightsOffsets[i]], &ffnn->biasesGrads[ffnn->biasesOffsets[i]], output);
 
         // switching input and output
         temp = input; input = output; output = temp;
@@ -92,9 +92,9 @@ void BackPropFFNN(FFNN* ffnn, float* desiredOutput, float* acts, float* da_dzs, 
 
     // first layer (no need to calculate output dc_das) (maybe unnessessary, but it should be faster this way) (no need for offsets, they are all 0)
     for (int i = 0; i < ffnn->layerSizes[1]; i++) {
-        biasesGrads[i] += input[i] * da_dzs[i]; // vlastne dc_dz
+        ffnn->biasesGrads[i] += input[i] * ffnn->da_dzs[i]; // vlastne dc_dz
         for (int j = 0; j < ffnn->layerSizes[0]; j++) {
-            weightsGrads[i*ffnn->layerSizes[0] + j] += input[i] * da_dzs[i] * acts[j];
+            ffnn->weightsGrads[i*ffnn->layerSizes[0] + j] += input[i] * ffnn->da_dzs[i] * ffnn->acts[j];
         }
     }
 }
@@ -122,8 +122,8 @@ void TrainFFNN(FFNN* ffnn, Dataset* dataset, int numOfIter, float learningRate, 
         }
         desiredOutput[dataset->trainLabels[i % dataset->trainImagesLen]] = 1.0f;
         
-        ForwardPropFFNN(ffnn, inputImage, ffnn->acts, ffnn->da_dzs);
-        BackPropFFNN(ffnn, desiredOutput, ffnn->acts, ffnn->da_dzs, ffnn->weightsGrads, ffnn->biasesGrads);
+        ForwardPropFFNN(ffnn, inputImage);
+        BackPropFFNN(ffnn, desiredOutput);
 
         if ((i+1) % batchSize == 0) { // updating weights and biases
             for (int j = 0; j < weightsSize; j++) {
@@ -157,7 +157,7 @@ void TestFFNN(FFNN* ffnn, Dataset* dataset) // right answers calculation is a li
         }
         desiredOutput[dataset->testLabels[i]] = 1.0f;
 
-        ForwardPropFFNN(ffnn, inputImage, ffnn->acts, ffnn->da_dzs);
+        ForwardPropFFNN(ffnn, inputImage);
 
         // evaluating
         highestAct = -1000000.0f;

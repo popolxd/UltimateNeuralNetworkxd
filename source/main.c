@@ -9,17 +9,17 @@
 #include <time.h>
 #include <stdio.h>
 
-int SCREEN_WIDTH;
-int SCREEN_HEIGHT;
+int SW;
+int SH;
 float ELAPSED;
 
 int main(void)
 {
     srand(time(NULL));
 
-    SCREEN_WIDTH = 1200;
-    SCREEN_HEIGHT = 1000;
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Neural networks!");
+    SW = 1200;
+    SH = 1000;
+    InitWindow(SW, SH, "Neural networks!");
 
     int flags = FLAG_VSYNC_HINT | FLAG_MSAA_4X_HINT | FLAG_WINDOW_HIGHDPI | FLAG_WINDOW_RESIZABLE;
     SetWindowState(flags);
@@ -27,22 +27,24 @@ int main(void)
     // fullscreen
     int display = GetCurrentMonitor();
     int monitorW = GetMonitorWidth(display), monitorH = GetMonitorHeight(display);
-    SCREEN_WIDTH = monitorW;
-    SCREEN_HEIGHT = monitorH;
-    SetWindowSize(SCREEN_WIDTH, SCREEN_HEIGHT);
+    SW = monitorW;
+    SH = monitorH;
+    SetWindowSize(SW, SH);
     ToggleFullscreen();
 
     SetTargetFPS(60);
 
     Dataset dataset;
-    LoadCifar10(&dataset);
-    // LoadMnist(&dataset);
+    // LoadCifar10(&dataset);
+    LoadMnist(&dataset);
 
     FFNN network;
-    uint8_t actFuncs[3] = {1, 1, 0};
-    int layerSizes[4] = {dataset.imageDims.x*dataset.imageDims.y*dataset.numOfChannels, 16, 16, 10};
-    InitFFNN(&network, 3, actFuncs, layerSizes);
+    // uint8_t actFuncs[3] = {1, 1, 0};
+    // int layerSizes[4] = {dataset.imageDims.x*dataset.imageDims.y*dataset.numOfChannels, 16, 16, 10};
+    // InitFFNN(&network, 3, actFuncs, layerSizes);
     // LoadFFNN(&network, "./networks/hello.bin");
+
+    LoadFFNN(&network, "./networks/mr16-16-94.bin");
 
     // TrainFFNN(&network, &dataset, 50000, 0.05f, 10);
     // TestFFNN(&network, &dataset);
